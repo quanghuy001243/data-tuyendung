@@ -215,3 +215,31 @@ nav.tabs a.on{background:linear-gradient(#FFFFFF,#F3E6DA);color:#1C1210;box-shad
 @media(prefers-reduced-motion:reduce){.art img,.nums div{transform:none!important}}
 @media(prefers-reduced-motion:reduce){*:not(#yay){animation:none!important;transition:none!important}}
 .login .brand span{display:none}.login .mark{height:58px;border-radius:14px;padding:8px 11px}
+
+/* ================= bìa theo poster tuyển dụng WASU ================= */
+.stage{background:linear-gradient(100deg,#FFEDE4,#FFD9C8);color:#1C1210}
+.stage::after{display:none}
+.stage h1{color:#E2451A;text-shadow:none;max-width:47%;font-weight:700}
+.stage p{color:#5E3A2C;text-shadow:none;max-width:44%}
+.stage .brand small{color:#7A5647}
+.mark{background:none;box-shadow:none;padding:0;border-radius:0;mix-blend-mode:multiply;height:40px}
+.stage .top{align-items:flex-start}
+.stage #logout{background:#fff!important;color:#1C1210;border:0;box-shadow:0 3px 0 rgba(28,18,16,.35)}
+.art{width:50%;-webkit-mask-image:none;mask-image:none;border-radius:44px 0 0 0;box-shadow:-6px 0 0 #fff}
+.art img{transform:none;object-position:50% 40%;animation:fadein .5s}
+@keyframes fadein{from{opacity:0}}
+.i-doi{object-position:46% 50%!important}.i-tiec{object-position:84% 60%!important}
+@media(min-width:760px){.art{width:58%;border-radius:80px 0 0 0;box-shadow:-10px 0 0 #fff}.stage h1,.stage p{max-width:38%}.i-doi{object-position:50% 45%!important}.i-tiec{object-position:50% 70%!important}}
+.login .wrap{min-height:0;display:flex;flex-direction:column;align-items:center;padding-top:22px;padding-bottom:62px}
+.login .top{justify-content:center}.login .mark{height:62px;padding:0}
+.login h1{margin:14px 0 4px;max-width:none;font-size:clamp(30px,8.6vw,54px);letter-spacing:-.02em}
+.login p{max-width:none}
+.login .art{position:relative;inset:auto;width:100%;max-width:980px;aspect-ratio:2.5;margin-top:18px;border-radius:22px;border:5px solid #fff;box-shadow:0 18px 34px -12px rgba(120,40,10,.45);-webkit-mask-image:none;mask-image:none}
+@media(max-width:560px){.login .art{aspect-ratio:1.75}}
+.login+.body{margin-top:-40px}
+.btn.primary{background:linear-gradient(#FA7038,#D9440D);box-shadow:0 4px 0 #A33108;text-shadow:0 1px 1px rgba(90,20,0,.35)}
+.btn.primary:active:not(:disabled){box-shadow:none}
+.empty img,#yay img{object-position:50% 50%}
+.mark{mix-blend-mode:normal}
+@media(max-width:759px){.stage:not(.login) .brand b{display:none}.stage .brand small{font-size:13.5px;font-weight:600;max-width:66px;line-height:1.25;display:block}}
+@media(min-width:561px){.login .art{max-width:680px}}

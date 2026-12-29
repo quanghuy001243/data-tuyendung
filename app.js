@@ -26,7 +26,7 @@ const why = r => [...(r.reasons || []), r.note].filter(Boolean).join(' · ');
 const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 function toast(t) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, 3500); }
 let yayT;
-function yay(t) { const e = $('yay'); e.hidden = true; void e.offsetWidth; e.innerHTML = `<img src="${img('hop')}" alt=""><b></b>`; e.lastChild.textContent = t; e.hidden = false; $('toast').hidden = true; clearTimeout(yayT); yayT = setTimeout(() => e.hidden = true, 1900); }
+function yay(t) { const e = $('yay'); e.hidden = true; void e.offsetWidth; e.innerHTML = `<img src="${img('doi')}" alt=""><b></b>`; e.lastChild.textContent = t; e.hidden = false; $('toast').hidden = true; clearTimeout(yayT); yayT = setTimeout(() => e.hidden = true, 1900); }
 function errText(e) {
   const c = String(e?.code || '').replace(/^\w+\//, '');
   return ({
@@ -61,12 +61,12 @@ const VIEWS = {
   th: ['Tổng hợp', svg('<path d="M5 20V10M12 20V4M19 20v-7"/>')],
   cd: ['Thiết lập', svg('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>')],
 };
-const img = n => (window.TD_IMG && window.TD_IMG[n]) || (n === 'logo' ? 'logo.png' : `p-${n}.jpg`);
+const img = n => (window.TD_IMG && window.TD_IMG[n]) || (n === 'logo' ? 'logo.png?v=3' : `c-${n}.jpg`);
 // Tài khoản cơ sở dùng tên đăng nhập; Firebase cần dạng email nên app tự ghép đuôi (không phải hộp thư thật)
 const TAIL = '@tk.wasu.vn', NAME_OK = /^[a-z0-9][a-z0-9._-]{2,29}$/;
 const toUser = v => fold(v).replace(/\s+/g, ''), toEmail = v => { const u = toUser(v); return u.includes('@') ? u : u + TAIL; }, shown = e => String(e || '').replace(TAIL, '');
-const HERO = { nhap: ['Ứng viên phỏng vấn', 'Nhập ngay sau buổi phỏng vấn', 'hop'], ds: ['Danh sách ứng viên', 'Chạm vào tên để xem hoặc sửa', 'cuon'], th: ['Tổng hợp', 'Ai đỗ, ai trượt và vì sao', 'cahoi'], cd: ['Thiết lập', 'Tài khoản và danh mục', 'mangve'] };
-const stage = ([t, p, i], cls = '') => `<header class="stage ${cls}"><div class="wrap">${top()}${cls ? `<div class="art"><img src="${img(i)}" alt=""></div>` : ''}<h1>${esc(t)}</h1><p>${esc(p)}</p>${cls ? '' : `<div class="art"><img src="${img(i)}" alt=""></div>`}</div></header>`;
+const HERO = { nhap: ['Ứng viên phỏng vấn', 'Nhập ngay sau buổi phỏng vấn', 'doi'], ds: ['Danh sách ứng viên', 'Chạm vào tên để xem hoặc sửa', 'tiec'], th: ['Tổng hợp', 'Ai đỗ, ai trượt và vì sao', 'khay'], cd: ['Thiết lập', 'Tài khoản và danh mục', 'hop'] };
+const stage = ([t, p, i], cls = '') => `<header class="stage ${cls}"><div class="wrap">${top()}<h1>${esc(t)}</h1><p>${esc(p)}</p><div class="art"><img class="i-${i}" src="${img(i)}" alt=""></div></div></header>`;
 const views = () => [...(canWrite() ? ['nhap'] : []), 'ds', 'th', ...(S.acc.role === 'admin' ? ['cd'] : [])];
 const top = () => `<div class="top"><div class="brand"><img class="mark" src="${img('logo')}" alt="WASU"><span><b>Tuyển dụng</b><small>${S.acc ? esc(S.acc.role === 'admin' ? 'Quản trị' : S.acc.role === 'viewer' ? 'Chỉ xem' : all() ? 'Tất cả cơ sở' : 'Cơ sở ' + S.acc.branch) : 'Dữ liệu phỏng vấn các cơ sở'}</small></span></div>${S.user ? '<button class="btn small" id="logout">Đăng xuất</button>' : ''}</div>`;
 
@@ -75,17 +75,17 @@ function render() {
   if (S.acc === undefined) { app.innerHTML = '<p class="skel">Đang tải…</p>'; return; }
   if (!S.user) return loginView();
   if (!S.acc) {
-    app.innerHTML = `${stage(['Chưa vào được', 'Tài khoản cần được cấp quyền', 'mangve'])}<div class="wrap body"><div class="card narrow"><h3>${S.err ? 'Chưa kiểm tra được tài khoản' : 'Tài khoản chưa có quyền tuyển dụng'}</h3><p class="ink2">${S.err ? esc(S.err) : `${esc(shown(S.user.email))} chưa được gắn với cơ sở nào. Nhờ quản trị thêm ở Tuyển dụng, mục Thiết lập.`}</p><button class="btn" id="again">Thử lại</button></div></div>`;
+    app.innerHTML = `${stage(['Chưa vào được', 'Tài khoản cần được cấp quyền', 'hop'])}<div class="wrap body"><div class="card narrow"><h3>${S.err ? 'Chưa kiểm tra được tài khoản' : 'Tài khoản chưa có quyền tuyển dụng'}</h3><p class="ink2">${S.err ? esc(S.err) : `${esc(shown(S.user.email))} chưa được gắn với cơ sở nào. Nhờ quản trị thêm ở Tuyển dụng, mục Thiết lập.`}</p><button class="btn" id="again">Thử lại</button></div></div>`;
     $('logout').onclick = () => store.logout(); $('again').onclick = () => enter(S.user); return;
   }
   const v = views(); if (!v.includes(S.view)) S.view = v[0];
-  app.innerHTML = `${stage(S.view === 'nhap' && S.edit ? ['Sửa thông tin', S.edit.name, 'hop'] : HERO[S.view])}<div class="wrap body"><main id="main"></main></div><nav class="tabs"><div class="in">${v.map(k => `<a href="#${k}" class="${k === S.view ? 'on' : ''}" ${k === S.view ? 'aria-current="page"' : ''}>${VIEWS[k][1]}<span>${VIEWS[k][0]}</span></a>`).join('')}</div></nav>`;
+  app.innerHTML = `${stage(S.view === 'nhap' && S.edit ? ['Sửa thông tin', S.edit.name, 'doi'] : HERO[S.view])}<div class="wrap body"><main id="main"></main></div><nav class="tabs"><div class="in">${v.map(k => `<a href="#${k}" class="${k === S.view ? 'on' : ''}" ${k === S.view ? 'aria-current="page"' : ''}>${VIEWS[k][1]}<span>${VIEWS[k][0]}</span></a>`).join('')}</div></nav>`;
   $('logout').onclick = () => store.logout();
   ({ nhap: formView, ds: listView, th: sumView, cd: setView })[S.view]();
 }
 
 function loginView() {
-  $('app').innerHTML = `${stage(['Đăng nhập', 'Dùng tài khoản quán đã cấp', 'khay'], 'login')}<div class="wrap body"><form class="card narrow" id="login">
+  $('app').innerHTML = `${stage(['WASU tìm đồng đội', 'Đăng nhập để ghi kết quả phỏng vấn', 'doi'], 'login')}<div class="wrap body"><form class="card narrow" id="login">
     <label class="f" for="lgEmail">Tên đăng nhập</label><input class="inp" id="lgEmail" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
     <label class="f" for="lgPass">Mật khẩu</label><input class="inp" id="lgPass" type="password" autocomplete="current-password" required>
     <p class="err" id="lgErr" role="alert"></p>
@@ -197,7 +197,7 @@ function drawList() {
   const rs = filtered(); $('count').textContent = `${rs.length} ứng viên`; $('csv').disabled = !rs.length;
   $('list').innerHTML = rs.slice(0, S.shown).map(r => `<button class="item" type="button" data-id="${esc(r.id)}"><b>${esc(r.name)}</b>${pill(r.result)}<small>${vnDate(r.date)} · ${esc(r.position)}${all() ? ' · ' + esc(r.branch) : ''}${r.phone ? ' · ' + esc(r.phone) : ''}</small>${why(r) ? `<small>Lý do: ${esc(why(r))}</small>` : ''}</button>`).join('')
     + (rs.length > S.shown ? '<button class="btn" id="more" style="width:100%">Xem thêm</button>' : '')
-    || `<p class="empty"><img src="${img('cuon')}" alt="">${S.rows.length ? 'Không có ứng viên khớp bộ lọc.' : 'Chưa có ứng viên nào trong thời gian này.'}</p>`;
+    || `<p class="empty"><img src="${img('tiec')}" alt="">${S.rows.length ? 'Không có ứng viên khớp bộ lọc.' : 'Chưa có ứng viên nào trong thời gian này.'}</p>`;
   $('list').querySelectorAll('[data-id]').forEach(b => b.onclick = () => detail(S.rows.find(r => r.id === b.dataset.id)));
   if ($('more')) $('more').onclick = () => { S.shown += 100; drawList(); };
 }
@@ -237,7 +237,7 @@ const rate = c => c.pass + c.fail ? Math.round(c.pass / (c.pass + c.fail) * 100)
 function sumView() { $('main').innerHTML = `<div class="period">${periodSel()}</div><div id="sum"></div>`; $('fPeriod').onchange = e => { S.period = e.target.value; watch(); }; drawSum(); }
 function drawSum() {
   if (!$('sum')) return; const rs = S.rows;
-  if (!rs || !rs.length) { $('sum').innerHTML = `<div class="card"><p class="empty">${rs ? `<img src="${img('cahoi')}" alt="">` : ''}${rs ? 'Chưa có ứng viên nào trong thời gian này.' : esc(S.err || 'Đang tải…')}</p></div>`; return; }
+  if (!rs || !rs.length) { $('sum').innerHTML = `<div class="card"><p class="empty">${rs ? `<img src="${img('khay')}" alt="">` : ''}${rs ? 'Chưa có ứng viên nào trong thời gian này.' : esc(S.err || 'Đang tải…')}</p></div>`; return; }
   const c = cnt(rs);
   const group = key => { const m = new Map(); rs.forEach(r => { const k = r[key] || 'Chưa rõ'; m.set(k, [...(m.get(k) || []), r]); }); return [...m].map(([k, v]) => [k, cnt(v)]).sort((a, b) => b[1].n - a[1].n); };
   const stack = (title, g) => { const max = Math.max(...g.map(x => x[1].n)); return `<section class="card"><h3>${title}</h3>${g.map(([k, x]) => `<div class="bar"><p><b>${esc(k)}</b><span>${x.pass} đỗ, ${x.fail} trượt${x.wait ? `, ${x.wait} chờ` : ''}${x.pass + x.fail ? ' · ' + rate(x) : ''}</span></p><i>${['pass', 'fail', 'wait'].map(z => x[z] ? `<u class="u-${z}" style="width:${x[z] / max * 100}%"></u>` : '').join('')}</i></div>`).join('')}</section>`; };
