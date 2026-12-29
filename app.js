@@ -26,14 +26,14 @@ const why = r => [...(r.reasons || []), r.note].filter(Boolean).join(' · ');
 const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 function toast(t) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, 3500); }
 let yayT;
-function yay(t) { const e = $('yay'); e.hidden = true; void e.offsetWidth; e.innerHTML = `<img src="${img('nigiri')}" alt=""><b></b>`; e.lastChild.textContent = t; e.hidden = false; $('toast').hidden = true; clearTimeout(yayT); yayT = setTimeout(() => e.hidden = true, 1900); }
+function yay(t) { const e = $('yay'); e.hidden = true; void e.offsetWidth; e.innerHTML = `<img src="${img('hop')}" alt=""><b></b>`; e.lastChild.textContent = t; e.hidden = false; $('toast').hidden = true; clearTimeout(yayT); yayT = setTimeout(() => e.hidden = true, 1900); }
 function errText(e) {
   const c = String(e?.code || '').replace(/^\w+\//, '');
   return ({
     'permission-denied': 'Tài khoản này không có quyền làm việc đó.',
-    'invalid-credential': 'Sai email hoặc mật khẩu.', 'wrong-password': 'Sai email hoặc mật khẩu.', 'user-not-found': 'Sai email hoặc mật khẩu.',
-    'invalid-email': 'Email chưa đúng.', 'weak-password': 'Mật khẩu cần ít nhất 6 ký tự.',
-    'email-already-in-use': 'Email này đã có tài khoản. Hãy dùng email khác.',
+    'invalid-credential': 'Sai tên đăng nhập hoặc mật khẩu.', 'wrong-password': 'Sai tên đăng nhập hoặc mật khẩu.', 'user-not-found': 'Sai tên đăng nhập hoặc mật khẩu.',
+    'invalid-email': 'Tên đăng nhập chưa đúng.', 'weak-password': 'Mật khẩu cần ít nhất 6 ký tự.',
+    'email-already-in-use': 'Tên đăng nhập này đã có người dùng. Chọn tên khác.',
     'too-many-requests': 'Nhập sai nhiều lần. Đợi vài phút rồi thử lại.', 'network-request-failed': 'Không có mạng. Kiểm tra kết nối rồi thử lại.',
   })[c] || `Có lỗi, thử lại sau${c ? ` (${c})` : ''}.`;
 }
@@ -61,38 +61,42 @@ const VIEWS = {
   th: ['Tổng hợp', svg('<path d="M5 20V10M12 20V4M19 20v-7"/>')],
   cd: ['Thiết lập', svg('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>')],
 };
-const img = n => (window.TD_IMG && window.TD_IMG[n]) || `td-${n}.webp`;
-const HERO = { nhap: ['Ứng viên phỏng vấn', 'Nhập ngay sau buổi phỏng vấn', 'nigiri'], ds: ['Danh sách ứng viên', 'Chạm vào tên để xem hoặc sửa', 'maki'], th: ['Tổng hợp', 'Ai đỗ, ai trượt và vì sao', 'bars'], cd: ['Thiết lập', 'Tài khoản và danh mục', 'ikura'] };
+const img = n => (window.TD_IMG && window.TD_IMG[n]) || (n === 'logo' ? 'logo.png' : `p-${n}.jpg`);
+// Tài khoản cơ sở dùng tên đăng nhập; Firebase cần dạng email nên app tự ghép đuôi (không phải hộp thư thật)
+const TAIL = '@tk.wasu.vn', NAME_OK = /^[a-z0-9][a-z0-9._-]{2,29}$/;
+const toUser = v => fold(v).replace(/\s+/g, ''), toEmail = v => { const u = toUser(v); return u.includes('@') ? u : u + TAIL; }, shown = e => String(e || '').replace(TAIL, '');
+const HERO = { nhap: ['Ứng viên phỏng vấn', 'Nhập ngay sau buổi phỏng vấn', 'hop'], ds: ['Danh sách ứng viên', 'Chạm vào tên để xem hoặc sửa', 'cuon'], th: ['Tổng hợp', 'Ai đỗ, ai trượt và vì sao', 'cahoi'], cd: ['Thiết lập', 'Tài khoản và danh mục', 'mangve'] };
 const stage = ([t, p, i], cls = '') => `<header class="stage ${cls}"><div class="wrap">${top()}${cls ? `<div class="art"><img src="${img(i)}" alt=""></div>` : ''}<h1>${esc(t)}</h1><p>${esc(p)}</p>${cls ? '' : `<div class="art"><img src="${img(i)}" alt=""></div>`}</div></header>`;
 const views = () => [...(canWrite() ? ['nhap'] : []), 'ds', 'th', ...(S.acc.role === 'admin' ? ['cd'] : [])];
-const top = () => `<div class="top"><div class="brand"><span class="logo">${svg('<path stroke="#fff" d="M4 8h16M4 8c0 6 3 9 8 9s8-3 8-9M9 20h6"/>').replace('<svg', '<svg width="22"')}</span><span><b>Tuyển dụng WASU</b><small>${S.acc ? esc(S.acc.role === 'admin' ? 'Quản trị' : S.acc.role === 'viewer' ? 'Chỉ xem' : all() ? 'Tất cả cơ sở' : 'Cơ sở ' + S.acc.branch) : 'Dữ liệu phỏng vấn các cơ sở'}</small></span></div>${S.user ? '<button class="btn small" id="logout">Đăng xuất</button>' : ''}</div>`;
+const top = () => `<div class="top"><div class="brand"><img class="mark" src="${img('logo')}" alt="WASU"><span><b>Tuyển dụng</b><small>${S.acc ? esc(S.acc.role === 'admin' ? 'Quản trị' : S.acc.role === 'viewer' ? 'Chỉ xem' : all() ? 'Tất cả cơ sở' : 'Cơ sở ' + S.acc.branch) : 'Dữ liệu phỏng vấn các cơ sở'}</small></span></div>${S.user ? '<button class="btn small" id="logout">Đăng xuất</button>' : ''}</div>`;
 
 function render() {
   const app = $('app');
   if (S.acc === undefined) { app.innerHTML = '<p class="skel">Đang tải…</p>'; return; }
   if (!S.user) return loginView();
   if (!S.acc) {
-    app.innerHTML = `${stage(['Chưa vào được', 'Tài khoản cần được cấp quyền', 'ikura'])}<div class="wrap body"><div class="card narrow"><h3>${S.err ? 'Chưa kiểm tra được tài khoản' : 'Tài khoản chưa có quyền tuyển dụng'}</h3><p class="ink2">${S.err ? esc(S.err) : `${esc(S.user.email)} chưa được gắn với cơ sở nào. Nhờ quản trị thêm ở Tuyển dụng, mục Thiết lập.`}</p><button class="btn" id="again">Thử lại</button></div></div>`;
+    app.innerHTML = `${stage(['Chưa vào được', 'Tài khoản cần được cấp quyền', 'mangve'])}<div class="wrap body"><div class="card narrow"><h3>${S.err ? 'Chưa kiểm tra được tài khoản' : 'Tài khoản chưa có quyền tuyển dụng'}</h3><p class="ink2">${S.err ? esc(S.err) : `${esc(shown(S.user.email))} chưa được gắn với cơ sở nào. Nhờ quản trị thêm ở Tuyển dụng, mục Thiết lập.`}</p><button class="btn" id="again">Thử lại</button></div></div>`;
     $('logout').onclick = () => store.logout(); $('again').onclick = () => enter(S.user); return;
   }
   const v = views(); if (!v.includes(S.view)) S.view = v[0];
-  app.innerHTML = `${stage(S.view === 'nhap' && S.edit ? ['Sửa thông tin', S.edit.name, 'nigiri'] : HERO[S.view])}<div class="wrap body"><main id="main"></main></div><nav class="tabs"><div class="in">${v.map(k => `<a href="#${k}" class="${k === S.view ? 'on' : ''}" ${k === S.view ? 'aria-current="page"' : ''}>${VIEWS[k][1]}<span>${VIEWS[k][0]}</span></a>`).join('')}</div></nav>`;
+  app.innerHTML = `${stage(S.view === 'nhap' && S.edit ? ['Sửa thông tin', S.edit.name, 'hop'] : HERO[S.view])}<div class="wrap body"><main id="main"></main></div><nav class="tabs"><div class="in">${v.map(k => `<a href="#${k}" class="${k === S.view ? 'on' : ''}" ${k === S.view ? 'aria-current="page"' : ''}>${VIEWS[k][1]}<span>${VIEWS[k][0]}</span></a>`).join('')}</div></nav>`;
   $('logout').onclick = () => store.logout();
   ({ nhap: formView, ds: listView, th: sumView, cd: setView })[S.view]();
 }
 
 function loginView() {
-  $('app').innerHTML = `${stage(['Đăng nhập', 'Dùng tài khoản quán đã cấp', 'set'], 'login')}<div class="wrap body"><form class="card narrow" id="login">
-    <label class="f" for="lgEmail">Email</label><input class="inp" id="lgEmail" type="email" autocomplete="username" required>
+  $('app').innerHTML = `${stage(['Đăng nhập', 'Dùng tài khoản quán đã cấp', 'khay'], 'login')}<div class="wrap body"><form class="card narrow" id="login">
+    <label class="f" for="lgEmail">Tên đăng nhập</label><input class="inp" id="lgEmail" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
     <label class="f" for="lgPass">Mật khẩu</label><input class="inp" id="lgPass" type="password" autocomplete="current-password" required>
     <p class="err" id="lgErr" role="alert"></p>
     <div class="acts"><button class="btn primary" type="submit">Đăng nhập</button><button class="btn" type="button" id="forgot">Quên mật khẩu</button></div></form></div>`;
   $('login').onsubmit = async e => {
     e.preventDefault(); const b = e.submitter || e.target.querySelector('[type=submit]'); b.disabled = true; $('lgErr').textContent = '';
-    try { await store.login($('lgEmail').value.trim(), $('lgPass').value); } catch (x) { if ($('lgErr')) $('lgErr').textContent = errText(x); b.disabled = false; }
+    try { await store.login(toEmail($('lgEmail').value), $('lgPass').value); } catch (x) { if ($('lgErr')) $('lgErr').textContent = errText(x); b.disabled = false; }
   };
   $('forgot').onclick = async () => {
-    const m = $('lgEmail').value.trim(); if (!m) { $('lgErr').textContent = 'Nhập email trước, rồi bấm lại Quên mật khẩu.'; return; }
+    const m = $('lgEmail').value.trim(); if (!m) { $('lgErr').textContent = 'Nhập tên đăng nhập trước, rồi bấm lại Quên mật khẩu.'; return; }
+    if (!m.includes('@')) { $('lgErr').textContent = 'Tài khoản cơ sở không tự lấy lại mật khẩu được. Nhờ quản trị tạo cho tài khoản mới.'; return; }
     try { await store.reset(m); toast('Đã gửi email đặt lại mật khẩu'); } catch (x) { $('lgErr').textContent = errText(x); }
   };
 }
@@ -193,7 +197,7 @@ function drawList() {
   const rs = filtered(); $('count').textContent = `${rs.length} ứng viên`; $('csv').disabled = !rs.length;
   $('list').innerHTML = rs.slice(0, S.shown).map(r => `<button class="item" type="button" data-id="${esc(r.id)}"><b>${esc(r.name)}</b>${pill(r.result)}<small>${vnDate(r.date)} · ${esc(r.position)}${all() ? ' · ' + esc(r.branch) : ''}${r.phone ? ' · ' + esc(r.phone) : ''}</small>${why(r) ? `<small>Lý do: ${esc(why(r))}</small>` : ''}</button>`).join('')
     + (rs.length > S.shown ? '<button class="btn" id="more" style="width:100%">Xem thêm</button>' : '')
-    || `<p class="empty"><img src="${img('maki')}" alt="">${S.rows.length ? 'Không có ứng viên khớp bộ lọc.' : 'Chưa có ứng viên nào trong thời gian này.'}</p>`;
+    || `<p class="empty"><img src="${img('cuon')}" alt="">${S.rows.length ? 'Không có ứng viên khớp bộ lọc.' : 'Chưa có ứng viên nào trong thời gian này.'}</p>`;
   $('list').querySelectorAll('[data-id]').forEach(b => b.onclick = () => detail(S.rows.find(r => r.id === b.dataset.id)));
   if ($('more')) $('more').onclick = () => { S.shown += 100; drawList(); };
 }
@@ -233,7 +237,7 @@ const rate = c => c.pass + c.fail ? Math.round(c.pass / (c.pass + c.fail) * 100)
 function sumView() { $('main').innerHTML = `<div class="period">${periodSel()}</div><div id="sum"></div>`; $('fPeriod').onchange = e => { S.period = e.target.value; watch(); }; drawSum(); }
 function drawSum() {
   if (!$('sum')) return; const rs = S.rows;
-  if (!rs || !rs.length) { $('sum').innerHTML = `<div class="card"><p class="empty">${rs ? `<img src="${img('bars')}" alt="">` : ''}${rs ? 'Chưa có ứng viên nào trong thời gian này.' : esc(S.err || 'Đang tải…')}</p></div>`; return; }
+  if (!rs || !rs.length) { $('sum').innerHTML = `<div class="card"><p class="empty">${rs ? `<img src="${img('cahoi')}" alt="">` : ''}${rs ? 'Chưa có ứng viên nào trong thời gian này.' : esc(S.err || 'Đang tải…')}</p></div>`; return; }
   const c = cnt(rs);
   const group = key => { const m = new Map(); rs.forEach(r => { const k = r[key] || 'Chưa rõ'; m.set(k, [...(m.get(k) || []), r]); }); return [...m].map(([k, v]) => [k, cnt(v)]).sort((a, b) => b[1].n - a[1].n); };
   const stack = (title, g) => { const max = Math.max(...g.map(x => x[1].n)); return `<section class="card"><h3>${title}</h3>${g.map(([k, x]) => `<div class="bar"><p><b>${esc(k)}</b><span>${x.pass} đỗ, ${x.fail} trượt${x.wait ? `, ${x.wait} chờ` : ''}${x.pass + x.fail ? ' · ' + rate(x) : ''}</span></p><i>${['pass', 'fail', 'wait'].map(z => x[z] ? `<u class="u-${z}" style="width:${x[z] / max * 100}%"></u>` : '').join('')}</i></div>`).join('')}</section>`; };
@@ -249,17 +253,18 @@ function setView() {
     <form id="addAcc"><h3 style="margin-top:20px">Thêm tài khoản</h3>
     <label class="f" for="aBranch">Cơ sở</label><select class="inp" id="aBranch">${opts(S.set.branches, '', 'Chọn cơ sở')}<option value="*">Tất cả cơ sở (nhân sự chung)</option></select>
     <label class="f" for="aName">Tên người dùng</label><input class="inp" id="aName" maxlength="60" autocomplete="off">
-    <label class="f" for="aEmail">Email đăng nhập</label><input class="inp" id="aEmail" type="email" autocomplete="off">
-    <label class="f" for="aPass">Mật khẩu ban đầu</label><input class="inp" id="aPass" type="password" autocomplete="new-password">
+    <label class="f" for="aEmail">Tên đăng nhập</label><input class="inp" id="aEmail" maxlength="60" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ví dụ: vinhyen">
+    <label class="f" for="aPass">Mật khẩu (ít nhất 6 ký tự)</label><input class="inp" id="aPass" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
     <p class="err" id="accErr" role="alert"></p><div class="acts"><button class="btn primary" type="submit">Tạo tài khoản</button></div></form></section>
     <form class="card" id="cats"><h3>Danh mục trong phiếu</h3><p class="ink2" style="margin:0;font-size:14px">Mỗi dòng là một lựa chọn.</p>${Object.entries(CAT).map(([k, t]) => `<label class="f" for="s_${k}">${t}</label><textarea class="inp" id="s_${k}" rows="${S.set[k].length + 1}">${esc(S.set[k].join('\n'))}</textarea>`).join('')}
     <p class="err" id="catErr" role="alert"></p><div class="acts"><button class="btn primary" type="submit">Lưu danh mục</button></div></form></div>`;
   drawAccs();
   $('addAcc').onsubmit = async e => {
-    e.preventDefault(); const d = { branch: $('aBranch').value, name: $('aName').value.trim(), email: $('aEmail').value.trim().toLowerCase(), password: $('aPass').value }, b = e.target.querySelector('[type=submit]');
-    if (!d.branch || !d.name || !d.email || d.password.length < 6) { $('accErr').textContent = 'Chọn cơ sở, điền tên, email và mật khẩu ít nhất 6 ký tự.'; return; }
+    e.preventDefault(); const d = { branch: $('aBranch').value, name: $('aName').value.trim(), user: toUser($('aEmail').value), email: toEmail($('aEmail').value), password: $('aPass').value }, b = e.target.querySelector('[type=submit]');
+    const miss = !d.branch ? 'Chọn cơ sở.' : !d.name ? 'Nhập tên người dùng.' : !(d.user.includes('@') || NAME_OK.test(d.user)) ? 'Tên đăng nhập cần từ 3 ký tự, chỉ gồm chữ, số, dấu chấm hoặc gạch.' : d.password.length < 6 ? 'Mật khẩu cần ít nhất 6 ký tự.' : '';
+    if (miss) { $('accErr').textContent = miss; return; }
     b.disabled = true; $('accErr').textContent = '';
-    try { const how = await store.addAccount(d); e.target.reset(); toast(how === 'linked' ? `${d.email} đã có tài khoản: vẫn dùng mật khẩu cũ` : `Đã tạo tài khoản cho ${d.name}`); } catch (x) { $('accErr').textContent = errText(x); }
+    try { const how = await store.addAccount(d); e.target.reset(); toast(how === 'linked' ? `${d.user} đã có tài khoản: vẫn dùng mật khẩu cũ` : `Đã tạo tài khoản ${d.user}`); } catch (x) { $('accErr').textContent = errText(x); }
     b.disabled = false;
   };
   $('cats').onsubmit = async e => {
@@ -270,7 +275,7 @@ function setView() {
 }
 function drawAccs() {
   if (!$('accs')) return;
-  $('accs').innerHTML = S.accounts.map(a => `<div class="acc"><span style="overflow-wrap:anywhere"><b>${esc(a.name)}</b> ${a.active ? '' : '<span class="pill gray">Đã khóa</span>'}<br><small class="ink2">${esc(a.branch === '*' ? 'Tất cả cơ sở' : a.branch)} · ${esc(a.email)}</small></span><button class="btn small" data-acc="${esc(a.id)}">${a.active ? 'Khóa' : 'Mở lại'}</button></div>`).join('') || '<p class="ink2" style="margin:0">Chưa có tài khoản nào. Tạo cho mỗi cơ sở một tài khoản ở bên dưới.</p>';
+  $('accs').innerHTML = S.accounts.map(a => `<div class="acc"><span style="overflow-wrap:anywhere"><b>${esc(a.name)}</b> ${a.active ? '' : '<span class="pill gray">Đã khóa</span>'}<br><small class="ink2">${esc(a.branch === '*' ? 'Tất cả cơ sở' : a.branch)} · ${esc(shown(a.email))}</small></span><button class="btn small" data-acc="${esc(a.id)}">${a.active ? 'Khóa' : 'Mở lại'}</button></div>`).join('') || '<p class="ink2" style="margin:0">Chưa có tài khoản nào. Tạo cho mỗi cơ sở một tài khoản ở bên dưới.</p>';
   $('accs').querySelectorAll('[data-acc]').forEach(b => b.onclick = async () => { const a = S.accounts.find(x => x.id === b.dataset.acc); b.disabled = true; try { await store.setAccount(a.id, { active: !a.active }); } catch (e) { toast(errText(e)); b.disabled = false; } });
 }
 
